@@ -1,61 +1,51 @@
 # EchoPrompt
 
-AI prompt builder with template management, Gemini integration, and user accounts.
+**Write AI prompts that work the first time.** Pick a proven template (or describe your idea), fill in the blanks, watch the
+live prompt-strength score, then copy into ChatGPT, Claude or Gemini.
 
-<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/b29d90f7-af98-42a7-8459-651102b57148" />
+- 43 expert templates: writing, work, coding (21), DevOps (5), learning, career, thinking
+- `{{variables}}` become fill-in forms, so one good prompt is reusable forever
+- Live quality score with the next best fix (no AI needed)
+- Markdown / XML / plain output · token estimate · open in ChatGPT or Claude
+- Local library with tags, favorites, search, JSON backup, and shareable links
+- Optional "Draft / Improve with AI" using **your own** Anthropic, OpenAI or Gemini key
+- No account, no backend. Everything lives in your browser.
 
-## Stack
+See [PRODUCT.md](./PRODUCT.md) for the thinking behind it.
 
-- **Frontend:** React, TypeScript, Vite, Tailwind
-- **Backend:** Node.js, Express, MongoDB
-- **Auth:** JWT
-
-## Setup
-
-```bash
-# Frontend
-cp .env.example .env
-npm install
-npm run dev
-
-# Backend
-cd backend
-cp env.example .env
-npm install
-npm run dev
-```
-
-## Environment
-
-| Variable | Location | Description |
-|----------|----------|-------------|
-| `VITE_API_URL` | Frontend `.env` | API base URL (e.g. `http://localhost:3001/api`) |
-| `MONGODB_URI` | Backend `.env` | MongoDB connection string |
-| `JWT_SECRET` | Backend `.env` | Secret for signing tokens |
-| `GEMINI_API_KEY` | Backend `.env` | Server key for free hosted AI (daily limits) |
-| `HOSTED_AI_LIMIT_GUEST` | Backend `.env` | Free AI gens/day for guests (default 10) |
-| `HOSTED_AI_LIMIT_AUTH` | Backend `.env` | Free AI gens/day for signed-in users (default 30) |
-| `CORS_ORIGIN` | Backend `.env` | Allowed frontend origins (comma-separated) |
-
-## Production
-
-Deploy with [render.yaml](./render.yaml):
+## Run it
 
 ```bash
-npm run build          # frontend
-cd backend && npm run build && npm start
+npm install
+npm run dev      # http://localhost:8080
 ```
 
-Set `CORS_ORIGIN` and `VITE_API_URL` to your deployed URLs before going live.
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server |
+| `npm run build` | Typecheck + production build to `dist/` |
+| `npm test` | Unit tests (prompt compiler, variables, scoring, share links) |
+| `npm run lint` | ESLint |
 
-## Scripts
+## Deploy
+It's a static site. Netlify config is included ([netlify.toml](./netlify.toml)); any static host works if unknown
+routes fall back to `index.html`.
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start frontend dev server |
-| `npm run build` | Build frontend for production |
-| `cd backend && npm run dev` | Start backend with hot reload |
-| `cd backend && npm run seed` | Seed users, templates, prompts |
-| `cd backend && npm run seed:suggestions` | Seed field suggestion catalog |
+## Add a template
+Edit [`src/data/templates.ts`](./src/data/templates.ts). Use `{{snake_case}}` for anything the user fills in.
+A test enforces a score of 65+ on every template, so aim for it: a role, context, constraints and an explicit output format.
 
-See [PRODUCT.md](./PRODUCT.md) for product rules.
+## Layout
+```
+src/lib/prompt.ts   blocks, variables, compile to markdown/xml/plain
+src/lib/score.ts    heuristic strength checks
+src/lib/store.ts    localStorage-backed state (library, draft, settings)
+src/lib/share.ts    URL-safe share encoding
+src/lib/ai.ts       optional BYOK clients (browser → provider directly)
+src/data/           template catalog
+src/pages/          Home (templates) · Builder · Library
+```
+
+## Privacy
+Prompts, drafts and API keys are stored only in `localStorage`. The app makes no network calls unless you add an API key and
+click an AI button, in which case the request goes straight from your browser to that provider.
