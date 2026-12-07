@@ -4,7 +4,7 @@ import type { AISettings } from "./store";
 export const PROVIDERS: Record<AISettings["provider"], { label: string; defaultModel: string; keyUrl: string }> = {
   anthropic: { label: "Anthropic (Claude)", defaultModel: "claude-haiku-5-5", keyUrl: "https://console.anthropic.com/settings/keys" },
   openai: { label: "OpenAI", defaultModel: "gpt-4o-mini", keyUrl: "https://platform.openai.com/api-keys" },
-  gemini: { label: "Google (Gemini)", defaultModel: "gemini-2.0-flash", keyUrl: "https://aistudio.google.com/apikey" },
+  gemini: { label: "Google (Gemini)", defaultModel: "gemini-3.8-flash", keyUrl: "https://aistudio.google.com/apikey" },
 };
 
 const SYSTEM = `You are an expert prompt engineer. You turn rough ideas and weak prompts into excellent, reusable prompts.
