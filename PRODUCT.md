@@ -1,67 +1,56 @@
-# EchoPrompt — Product spec
+# EchoPrompt: Product spec
 
-## Success metric (priority)
-1. **Copy** structured prompt to external AI
-2. **Save** to My Prompts
-3. **Enhance** (optional)
+## Problem
+Most people write weak prompts (vague task, no context, no output format, no example) and blame the AI.
+Existing "prompt builders" are forms that glue `Tone: friendly` onto a sentence; prompt libraries are static lists
+you can't adapt. Neither teaches you anything or gets you to a good result faster.
 
-## Core loop
-- User writes **task** (required), fills fields via suggestions → **structured preview** → **Copy** (no AI required).
-- **Blueprints** tab = reusable field recipes → “Start from blueprint”.
-- **Enhance** = optional polish (hosted Gemini + daily limits, or BYOK unlimited).
+## Who it's for
+Non-expert daily AI users (marketers, PMs, founders, students, engineers) who use ChatGPT/Claude/Gemini several times a week
+and repeat similar tasks.
 
-## Guest vs signed-in
+## Positioning
+**The fastest way to a prompt that works the first time.** Start from an expert template, fill in the blanks, see what's
+missing, copy. No account. Prompts stay on the device.
 
-| Capability | Guest | Signed-in |
-|------------|-------|-----------|
-| Builder, suggestions, search, copy | Yes | Yes |
-| Blueprints browse, Community browse | Yes | Yes |
-| Save prompts, My library, share toggle | No | Yes |
-| Hosted AI quota | 10/day | 30/day |
-| BYOK (browser key) | Yes, unlimited Enhance | Yes |
+## Core loop (and the metric)
+Template or idea → fill blanks → score/tips → **Copy** (primary success event) → optionally Save.
+North-star: *% of builder sessions that end in Copy.* Secondary: returning users who re-open a saved prompt.
 
-Quota resets **midnight UTC**.
+## Principles
+1. **Zero friction**: no sign-up, no backend, instant. Everything works offline once loaded.
+2. **Teach by doing**: the score names the next quick win, so users get better at prompting.
+3. **Reusable**: `{{variables}}` turn one good prompt into a form you reuse forever.
+4. **Model-agnostic**: Markdown / XML / plain output; open in ChatGPT or Claude with one click.
+5. **Private by design**: data in `localStorage`; AI is opt-in with the user's own key, called directly from the browser.
 
-## AI
-- **Hosted:** `GEMINI_API_KEY` on server only (never in repo).
-- **BYOK:** `localStorage` key, sent only on Enhance; skips hosted quota.
-- Enhance updates **preview text only**, not form fields.
-- On failure/limit: structured `buildPromptText` still works; clear toast.
+## Features (v2)
+| Area | Behaviour |
+|------|-----------|
+| Templates | 43 curated templates in 7 categories (incl. 21 for coding and 5 for DevOps), searchable. A unit test enforces a score of 65+ on each. Each ships role, context, constraints and format. |
+| Builder | 7 blocks: Role, Task, Context, Steps, Examples, Constraints, Output format. Optional blocks added on demand. |
+| Variables | `{{name}}` anywhere → auto-generated "Fill in the blanks" form; unfilled ones highlighted in preview. |
+| Score | 0-100 heuristic across 8 checks (task clarity, context, format, role, constraints, example, steps, specific wording). Shows the single next best fix. No AI needed. |
+| Output | Markdown, XML tags, or plain; token estimate; Copy; Open in ChatGPT / Claude (links under 6k chars). |
+| Library | Save, favorite, tag, search, duplicate, delete. JSON import/export for backup & moving devices. |
+| Share | Link encodes the prompt (without variable values) in the URL. No server. |
+| AI (optional) | BYOK Anthropic / OpenAI / Gemini: "Draft with AI" from a one-line idea, "Improve with AI". Always undoable. |
+| Drafts | Working draft auto-persisted; replacing unsaved work asks first. |
 
-## Naming
-- **Blueprints** = field recipes (My Blueprints / `My Templates` route).
-- **Prompts** = saved generated text + fields.
-- Builder menu: **Save field recipe** (not “template”).
+## Non-goals (v2)
+Accounts, cloud sync, community feed, ratings, hosted AI quota, payments. Removed on purpose: each adds ops cost and
+friction before the core loop is proven.
 
-## Community
-- **Share to community** = `isPublic` on save; toggle later in My Prompts edit.
-- One document per save; update in place (no duplicate publish).
+## Risks / open questions
+- Score is a heuristic: it rewards structure, not truth. Copy says "strength", never "will work".
+- `localStorage` can be cleared → Library page nudges backup; consider File System Access / sync later.
+- Provider APIs/CORS and model IDs change; model is user-editable in settings.
+- `chatgpt.com/?q=` and `claude.ai/new?q=` are unofficial deep links and may change.
 
-## Auth
-- Login: email **or** username.
-- Username: 3–30 chars, `a-z`, `0-9`, `_` only, globally unique.
-- Forgot password: SMTP in production; dev token only when `NODE_ENV=development` and email not sent.
-
-## Drafts
-- Single `localStorage` draft after Enhance.
-- **Cleared on logout.**
-
-## Settings defaults
-- Apply to **empty** tone/format only when user saves Settings (explicit).
-- **Reset** clears all fields; no defaults injected.
-
-## Ratings
-- Show rating **count** when N > 0.
-- Show **average** when N ≥ 3; before that count only (“Early ratings”).
-
-## Analytics (admin)
-- `user.role === 'admin'` or email in `ADMIN_EMAILS`.
-- Overview + trending; **no CSV export** in v1.
-
-## Deploy
-- Frontend: Netlify · Backend: Render · DB: MongoDB Atlas
-- `VITE_API_URL` → Render `/api`
-- Run `cd backend && npm run seed && npm run seed:suggestions` after deploy
-
-## Monetization
-- None in v1; no Pro paywall UI.
+## Roadmap
+1. **Measure** (privacy-friendly, aggregate-only analytics) to validate the copy-rate metric.
+2. **Test-run**: run the prompt against the user's key and show output side by side; compare variants.
+3. **Version history** per prompt; diff on Improve.
+4. **Browser extension / side panel**: insert saved prompts into ChatGPT/Claude input.
+5. **Optional sync** (end-to-end encrypted) and team libraries: the first paid tier, if retention supports it.
+6. Community template submissions via PRs to `src/data/templates.ts`.
