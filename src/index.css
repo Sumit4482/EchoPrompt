@@ -10,14 +10,14 @@
 :root {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bg: 246 245 242; --surface: 255 255 255; --sunken: 238 237 233; --line: 223 221 215;
-  --ink: 24 24 22; --dim: 105 103 97; --accent: 214 74 20; --accent-ink: 255 255 255;
+  --ink: 24 24 22; --dim: 105 103 97; --accent: 7 106 168; --accent-ink: 255 255 255;
   --good: 31 122 77; --warn: 168 106 0; --bad: 187 50 40;
   --shadow: 0 1px 0 rgb(0 0 0 / 0.03), 0 1px 3px rgb(24 24 22 / 0.05);
   --shadow-lg: 0 1px 0 rgb(0 0 0 / 0.03), 0 12px 32px -8px rgb(24 24 22 / 0.14);
 }
 .dark {
   --bg: 14 14 13; --surface: 22 22 20; --sunken: 31 31 28; --line: 45 45 41;
-  --ink: 237 235 229; --dim: 152 150 142; --accent: 255 115 58; --accent-ink: 20 14 10;
+  --ink: 237 235 229; --dim: 152 150 142; --accent: 70 184 238; --accent-ink: 6 20 32;
   --good: 94 200 140; --warn: 240 180 70; --bad: 242 110 98;
   --shadow: 0 0 0 transparent;
   --shadow-lg: 0 16px 40px -8px rgb(0 0 0 / 0.6);
